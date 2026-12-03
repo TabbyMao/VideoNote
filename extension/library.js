@@ -61,7 +61,7 @@ async function drawList() {
   $('ltitle').textContent = q ? `搜索“${$('q').value.trim()}”` : filter === 'all' ? '全部笔记' : filter === '' ? '未分类' : (folders.find((f) => f.id === filter)?.name || '');
   $('lcount').textContent = `${list.length} 篇`;
   if (!list.length) {
-    $('grid').innerHTML = `<div class="empty"><b>${q ? '没有找到' : '还没有笔记'}</b>${q ? '换个关键词试试。' : '打开一个 YouTube 视频，点浏览器右上角的 SimpVideo 图标，选好选项后点“生成图文笔记”。'}</div>`;
+    $('grid').innerHTML = `<div class="empty"><b>${q ? '没有找到' : '还没有笔记'}</b>${q ? '换个关键词试试。' : '打开一个 YouTube 视频，点浏览器右上角的 VideoNote 图标，选好选项后点“生成图文笔记”。'}</div>`;
     return;
   }
   const html = await Promise.all(list.map(async (n) => {

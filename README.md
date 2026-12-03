@@ -1,6 +1,6 @@
-# SimpVideo · 视频变笔记
+# VideoNote · 视频变笔记
 
-- 代码仓库：https://github.com/TabbyMao/SimpVideo
+- 代码仓库：https://github.com/TabbyMao/VideoNote
 - 网站地址：部署后填写（`https://<项目名>.pages.dev`）
 
 贴一个视频链接（或上传视频文件），Gemini 同时听讲解、看画面，生成带时间戳的结构化笔记。点时间戳会跳到视频对应位置。
@@ -36,7 +36,7 @@ lib/gemini.js              共用函数
 
 ## 2. 部署到 Cloudflare Pages
 
-1. 代码已在 GitHub：`TabbyMao/SimpVideo`。
+1. 代码已在 GitHub：`TabbyMao/VideoNote`。
 2. Cloudflare 后台 → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**，选这个仓库。
 3. 构建设置：Framework preset 选 **None**，Build command **留空**，Build output directory 填 `public`。
 4. 部署完成后进入项目 → **Settings** → **Variables and Secrets**，添加：
@@ -50,7 +50,7 @@ lib/gemini.js              共用函数
 
 1. Chrome 地址栏打开 `chrome://extensions`，打开右上角 **Developer mode（开发者模式）**。
 2. 点 **Load unpacked（加载已解压的扩展程序）**，选择 `extension` 文件夹。
-3. 点浏览器右上角的拼图图标，把“SimpVideo”固定到工具栏。
+3. 点浏览器右上角的拼图图标，把“VideoNote”固定到工具栏。
 4. 点扩展图标 → **设置**：
    - 笔记网站地址：`https://<项目名>.pages.dev`
    - 访问码：和 Cloudflare 里的 `ACCESS_CODE` 一样
