@@ -4,6 +4,7 @@
   if (window.__vnLoaded) return;
   window.__vnLoaded = true;
 
+  const ICON = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='#ff5a36'/><rect x='5.5' y='7' width='21' height='14.5' rx='2.6' fill='none' stroke='#fff' stroke-width='2.4'/><path d='M14 11.3l5.2 3-5.2 3z' fill='#fff'/><path d='M16 21.5v3.6M11.5 25.6h9' stroke='#fff' stroke-width='2.4' stroke-linecap='round'/></svg>";
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   function mainVideo() {
@@ -117,8 +118,7 @@
       <style>
         .c{font:14px/1.5 "Plus Jakarta Sans","Noto Sans SC",system-ui,sans-serif;color:${color};background:#fff;border-radius:16px;
            box-shadow:0 18px 50px -12px rgba(0,0,0,.35);padding:14px 16px;width:300px;display:flex;gap:12px;align-items:flex-start}
-        .ic{flex:none;width:28px;height:28px;border-radius:8px;background:#ff5a36;display:grid;place-items:center}
-        .ic i{border-left:9px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
+        .ic{flex:none;width:28px;height:28px}.ic svg{width:28px;height:28px;display:block}
         .sp{width:28px;height:28px;border-radius:50%;border:3px solid #eee;border-top-color:#ff5a36;animation:r .8s linear infinite;flex:none}
         @keyframes r{to{transform:rotate(360deg)}}
         b{display:block;font-weight:700} small{color:#5d6270;display:block;margin-top:2px;overflow-wrap:anywhere}
@@ -127,7 +127,7 @@
         button.p{background:#ff5a36;color:#fff;font-weight:700}
       </style>
       <div class="c">
-        ${state === 'busy' ? '<div class="sp"></div>' : '<div class="ic"><i></i></div>'}
+        ${state === 'busy' ? '<div class="sp"></div>' : '<div class="ic">' + ICON + '</div>'}
         <div style="flex:1;min-width:0"><b></b><small></small>
           ${state !== 'busy' ? `<div class="row">${noteId ? '<button class="p" data-a="open">打开笔记</button>' : ''}<button data-a="close">关闭</button></div>` : ''}
         </div>

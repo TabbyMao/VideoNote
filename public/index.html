@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only">
 <title>VideoNote · Turn videos into notes</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff5a36'/><path d='M12 9l11 7-11 7z' fill='white'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff5a36'/><rect x='5.5' y='7' width='21' height='14.5' rx='2.6' fill='none' stroke='%23fff' stroke-width='2.4'/><path d='M14 11.3l5.2 3-5.2 3z' fill='%23fff'/><path d='M16 21.5v3.6M11.5 25.6h9' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -21,8 +21,7 @@ button{cursor:pointer}
 
 .top{display:flex;align-items:center;justify-content:space-between;max-width:1180px;margin:0 auto;padding:18px 20px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em}
-.logo i{width:30px;height:30px;border-radius:9px;background:var(--acc);display:grid;place-items:center}
-.logo i::after{content:"";border-left:10px solid #fff;border-top:6.5px solid transparent;border-bottom:6.5px solid transparent;margin-left:3px}
+.logo .mk{width:30px;height:30px;flex:none;display:block}
 .ghost{border:0;background:none;color:var(--soft);padding:10px 12px;border-radius:12px;min-height:44px}
 .ghost:hover{background:var(--chip);color:var(--ink)}
 
@@ -127,7 +126,7 @@ dialog .row .ok{background:var(--acc);color:#fff;font-weight:700}
 </head>
 <body>
 <header class="top">
-  <div class="logo"><i></i>VideoNote</div>
+  <div class="logo"><svg class='mk' aria-hidden='true' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='#ff5a36'/><rect x='5.5' y='7' width='21' height='14.5' rx='2.6' fill='none' stroke='#fff' stroke-width='2.4'/><path d='M14 11.3l5.2 3-5.2 3z' fill='#fff'/><path d='M16 21.5v3.6M11.5 25.6h9' stroke='#fff' stroke-width='2.4' stroke-linecap='round'/></svg>VideoNote</div>
   <button class="ghost" id="setBtn">Settings</button>
 </header>
 

@@ -6,8 +6,7 @@
 <style>
 body{width:340px;margin:0;padding:16px;background:#fff}
 .hd{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;margin-bottom:12px}
-.hd i{width:26px;height:26px;border-radius:8px;background:var(--acc);display:grid;place-items:center}
-.hd i::after{content:"";border-left:8px solid #fff;border-top:5.5px solid transparent;border-bottom:5.5px solid transparent;margin-left:3px}
+.hd .mk{width:26px;height:26px;flex:none;display:block}
 .hd button{margin-left:auto}
 .vid{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--soft);margin-bottom:12px;overflow-wrap:anywhere}
 .vid b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
@@ -26,7 +25,7 @@ input.f{width:100%;margin-top:10px}
 </style>
 </head>
 <body>
-  <div class="hd"><i></i>VideoNote<button class="ghost" id="gear" title="设置">设置</button></div>
+  <div class="hd"><svg class='mk' aria-hidden='true' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='#ff5a36'/><rect x='5.5' y='7' width='21' height='14.5' rx='2.6' fill='none' stroke='#fff' stroke-width='2.4'/><path d='M14 11.3l5.2 3-5.2 3z' fill='#fff'/><path d='M16 21.5v3.6M11.5 25.6h9' stroke='#fff' stroke-width='2.4' stroke-linecap='round'/></svg>VideoNote<button class="ghost" id="gear" title="设置">设置</button></div>
 
   <div class="set" id="set">
     <label for="backend">笔记网站地址</label>
