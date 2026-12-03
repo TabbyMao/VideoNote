@@ -1,7 +1,7 @@
 # VideoNote · 视频变笔记
 
 - 代码仓库：https://github.com/TabbyMao/VideoNote
-- 网站地址：部署后填写（`https://<项目名>.pages.dev`）
+- 网站地址：https://videonote-vcx.pages.dev
 
 贴一个视频链接（或上传视频文件），Gemini 同时听讲解、看画面，生成带时间戳的结构化笔记。点时间戳会跳到视频对应位置。
 
