@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>SimpVideo · 视频变笔记</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff5a36'/><path d='M12 9l11 7-11 7z' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+/* Fixed light theme — deliberately ignores the system dark mode */
+:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--ink:#16181d;--soft:#5d6270;--mute:#9aa0ab;--line:#e6e8ec;--chip:#eef0f3;--acc:#ff5a36;--acc-d:#e8431f;--acc-l:#fff1ed;--r:18px}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Plus Jakarta Sans","Noto Sans SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:2px}
+
+.top{display:flex;align-items:center;justify-content:space-between;max-width:1180px;margin:0 auto;padding:18px 20px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--acc);display:grid;place-items:center}
+.logo i::after{content:"";border-left:10px solid #fff;border-top:6.5px solid transparent;border-bottom:6.5px solid transparent;margin-left:3px}
+.ghost{border:0;background:none;color:var(--soft);padding:10px 12px;border-radius:12px;min-height:44px}
+.ghost:hover{background:var(--chip);color:var(--ink)}
+
+.hero{max-width:780px;margin:0 auto;padding:clamp(24px,6vh,64px) 20px 8px;text-align:center}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.025em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{color:var(--soft);margin:0 auto 26px;max-width:36em}
+
+.box{background:var(--card);border-radius:22px;box-shadow:0 1px 2px rgba(20,22,30,.04),0 12px 40px -12px rgba(20,22,30,.14);padding:10px;text-align:left}
+.inrow{display:flex;gap:8px;align-items:center}
+.inrow input{flex:1;border:0;background:transparent;font-size:17px;padding:14px 12px;outline:none}
+.inrow input::placeholder{color:var(--mute)}
+.filechip{display:none;flex:1;align-items:center;gap:10px;padding:10px 12px;font-weight:500}
+.filechip.on{display:flex}
+.filechip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filechip small{color:var(--mute);flex:none}
+.filechip button{flex:none;border:0;background:var(--chip);border-radius:50%;width:30px;height:30px;line-height:1}
+.up{flex:none;border:0;background:var(--chip);border-radius:14px;min-height:48px;padding:0 14px;color:var(--soft);font-weight:500;display:flex;align-items:center;gap:6px}
+.up:hover{color:var(--ink)}
+.go{flex:none;border:0;background:var(--acc);color:#fff;border-radius:14px;min-height:48px;padding:0 22px;font-weight:700;font-size:16px;transition:background .15s}
+.go:hover{background:var(--acc-d)}
+.go:disabled{background:#f3b3a3;cursor:default}
+
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 10px 4px;border-top:1px solid var(--line);margin-top:8px}
+.opt{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+.seg{display:flex;background:var(--chip);border-radius:11px;padding:3px}
+.seg button{border:0;background:none;border-radius:8px;padding:6px 11px;font-size:14px;color:var(--soft);min-height:34px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.focus{flex:1 1 220px;border:0;background:var(--chip);border-radius:11px;padding:8px 12px;font-size:14px;min-height:40px;outline:none}
+
+.hint{font-size:13.5px;color:var(--mute);margin:14px 0 0;text-align:center}
+.status{display:none;align-items:center;justify-content:center;gap:10px;margin:22px auto 0;color:var(--soft);font-weight:500}
+.status.on{display:flex}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--acc);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{max-width:780px;margin:18px auto 0;background:#fff4f2;color:#b42318;border-radius:14px;padding:12px 16px;display:none}
+.err.on{display:block}
+
+.result{display:none;max-width:1180px;margin:34px auto 60px;padding:0 20px;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+.result.on{display:grid}
+.side{position:sticky;top:16px;display:flex;flex-direction:column;gap:12px}
+.player{background:#000;border-radius:var(--r);overflow:hidden;aspect-ratio:16/9}
+.player iframe,.player video{width:100%;height:100%;border:0;display:block}
+.player.none{display:none}
+.src{font-size:13.5px;color:var(--soft);overflow-wrap:anywhere;padding:0 4px}
+.src a{color:var(--acc)}
+.card{background:var(--card);border-radius:var(--r);padding:clamp(20px,3vw,34px);box-shadow:0 1px 2px rgba(20,22,30,.04)}
+.bar{display:flex;justify-content:flex-end;gap:6px;margin:-8px -8px 6px 0}
+.bar button{border:0;background:var(--chip);border-radius:10px;padding:0 12px;min-height:38px;font-size:14px;color:var(--soft)}
+.bar button:hover{color:var(--ink)}
+
+#notes{font-size:16px}
+#notes h2{font-size:clamp(22px,2.6vw,28px);line-height:1.25;letter-spacing:-.015em;margin:0 0 12px;font-weight:800;text-wrap:balance}
+#notes h3{font-size:18.5px;margin:28px 0 8px;font-weight:800}
+#notes h4{font-size:16px;margin:18px 0 6px}
+#notes p{margin:8px 0}
+#notes ul,#notes ol{margin:6px 0;padding-left:1.35em}
+#notes li{margin:5px 0}
+#notes li::marker{color:var(--mute)}
+#notes code{background:var(--chip);border-radius:6px;padding:1px 6px;font-size:.9em}
+#notes blockquote{margin:10px 0;padding:8px 14px;border-radius:12px;background:var(--acc-l)}
+#notes table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+#notes th,#notes td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+#notes th{font-weight:700;background:#fafbfc}
+#notes .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.ts{display:inline-block;background:var(--acc-l);color:var(--acc-d);font-weight:700;font-size:13px;border-radius:7px;padding:0 7px;margin-right:6px;text-decoration:none;font-variant-numeric:tabular-nums;white-space:nowrap;border:0;cursor:pointer;line-height:1.75}
+.ts:hover{background:var(--acc);color:#fff}
+.live::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-left:6px;animation:pl 1s ease-in-out infinite}
+@keyframes pl{50%{opacity:.25}}
+
+.hist{max-width:780px;margin:34px auto 60px;padding:0 20px}
+.hist h3{font-size:14px;color:var(--mute);font-weight:500;margin:0 0 8px 4px}
+.hist ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:var(--r);overflow:hidden}
+.hist li{display:flex;align-items:center;border-top:1px solid var(--line)}
+.hist li:first-child{border-top:0}
+.hist li button.open{flex:1;border:0;background:none;text-align:left;padding:12px 16px;min-height:52px;display:flex;flex-direction:column;line-height:1.35}
+.hist li button.open:hover{background:#fafbfc}
+.hist li small{color:var(--mute);font-size:12.5px}
+.hist li .del{border:0;background:none;color:var(--mute);width:48px;min-height:52px;font-size:18px}
+
+dialog{border:0;border-radius:20px;padding:26px;width:min(420px,92vw);box-shadow:0 30px 80px -20px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,22,30,.35)}
+dialog h3{margin:0 0 6px}
+dialog p{color:var(--soft);font-size:14px;margin:0 0 14px}
+dialog input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;outline:none}
+dialog input:focus{border-color:var(--acc)}
+dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+dialog .row button{border:0;border-radius:12px;padding:0 16px;min-height:44px;background:var(--chip)}
+dialog .row .ok{background:var(--acc);color:#fff;font-weight:700}
+
+@media(max-width:860px){.result{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:560px){
+  .inrow{flex-wrap:wrap}.inrow input,.filechip{flex-basis:100%}
+  .up{flex:1;justify-content:center}.go{flex:2}
+  .opts{gap:10px}.opt{width:100%;justify-content:space-between}
+}
+@media(prefers-reduced-motion:reduce){.spin,.live::after{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><i></i>SimpVideo</div>
+  <button class="ghost" id="setBtn">设置</button>
+</header>
+
+<section class="hero">
+  <h1>贴一个视频，<em>拿走一份笔记</em></h1>
+  <p class="lead">Gemini 会同时听讲解、看画面（板书、幻灯片、字幕卡），整理成带时间戳的结构化笔记。</p>
+
+  <div class="box">
+    <div class="inrow">
+      <input id="url" type="url" inputmode="url" placeholder="粘贴 YouTube 或其他视频链接" autocomplete="off">
+      <div class="filechip" id="chip"><span id="fname"></span><small id="fsize"></small><button id="unfile" aria-label="移除文件">×</button></div>
+      <button class="up" id="upBtn" title="上传视频文件">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>文件
+      </button>
+      <button class="go" id="go">生成笔记</button>
+      <input type="file" id="file" accept="video/*" hidden>
+    </div>
+    <div class="opts">
+      <div class="opt">语言<div class="seg" data-k="lang"><button data-v="zh" aria-pressed="true">中文</button><button data-v="en">English</button><button data-v="same">原语言</button></div></div>
+      <div class="opt">详细程度<div class="seg" data-k="level"><button data-v="brief">简要</button><button data-v="std" aria-pressed="true">标准</button><button data-v="study">学习笔记</button></div></div>
+      <div class="opt">画面细节<div class="seg" data-k="detail"><button data-v="high" aria-pressed="true">高</button><button data-v="low">低 · 长视频</button></div></div>
+      <input class="focus" id="focus" placeholder="重点关注（可选），如：只要证明思路">
+    </div>
+  </div>
+  <p class="hint">支持 YouTube 公开视频、视频文件直链、带视频的普通网页，以及上传 100 MB 以内的视频文件。</p>
+  <div class="status" id="status"><span class="spin"></span><span id="stext"></span></div>
+</section>
+<div class="err" id="err"></div>
+
+<section class="result" id="result">
+  <aside class="side">
+    <div class="player none" id="player"></div>
+    <div class="src" id="src"></div>
+  </aside>
+  <article class="card">
+    <div class="bar"><button id="copy">复制 Markdown</button><button id="dl">下载 .md</button></div>
+    <div id="notes"></div>
+  </article>
+</section>
+
+<section class="hist" id="hist"></section>
+
+<dialog id="dlg">
+  <h3>设置</h3>
+  <p>如果你在 Cloudflare 里设置了 ACCESS_CODE，在这里填同样的访问码（只保存在这个浏览器）。</p>
+  <input id="code" type="password" placeholder="访问码" autocomplete="off">
+  <div class="row"><button id="cancel">取消</button><button class="ok" id="save">保存</button></div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const MAX_UPLOAD = 100 * 1024 * 1024;           // Cloudflare free plan request limit
+const opts = Object.assign({lang:'zh', level:'std', detail:'high'}, store.get('vn-opts', {}));
+let file = null, md = '', player = null, title = '';
+
+/* ---------- options ---------- */
+document.querySelectorAll('.seg').forEach(seg => {
+  const k = seg.dataset.k;
+  const sync = () => seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === opts[k]));
+  sync();
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; opts[k] = b.dataset.v; sync(); store.set('vn-opts', opts); });
+});
+
+/* ---------- file picking ---------- */
+const fmtSize = n => n > 1048576 ? (n/1048576).toFixed(1) + ' MB' : Math.ceil(n/1024) + ' KB';
+function setFile(f){
+  file = f;
+  $('chip').classList.toggle('on', !!f); $('url').style.display = f ? 'none' : '';
+  if (f){ $('fname').textContent = f.name; $('fsize').textContent = fmtSize(f.size); }
+}
+$('upBtn').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', e => { const f = e.target.files[0]; if (f) setFile(f); e.target.value = ''; });
+$('unfile').addEventListener('click', () => setFile(null));
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => { e.preventDefault(); const f = [...(e.dataTransfer?.files||[])].find(x => x.type.startsWith('video/')); if (f) setFile(f); });
+$('url').addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+
+/* ---------- settings ---------- */
+$('setBtn').addEventListener('click', () => { $('code').value = store.get('vn-code', ''); $('dlg').showModal(); });
+$('cancel').addEventListener('click', () => $('dlg').close());
+$('save').addEventListener('click', () => { store.set('vn-code', $('code').value.trim()); $('dlg').close(); });
+
+/* ---------- helpers ---------- */
+const ytId = u => { try{ const x = new URL(u); const h = x.hostname.replace(/^www\.|^m\./,'');
+  if (h === 'youtu.be') return x.pathname.slice(1).split('/')[0];
+  if (h === 'youtube.com') return x.searchParams.get('v') || (x.pathname.match(/^\/(shorts|embed|live)\/([\w-]+)/)||[])[2] || '';
+}catch(e){} return ''; };
+const secs = t => t.split(':').map(Number).reduce((a,b) => a*60 + b, 0);
+const status = t => { $('status').classList.toggle('on', !!t); $('stext').textContent = t || ''; };
+const showErr = t => { $('err').textContent = t || ''; $('err').classList.toggle('on', !!t); };
+const headers = extra => Object.assign({'x-access-code': store.get('vn-code','')}, extra);
+async function readErr(r){ try{ const j = await r.json(); return j.error || ('出错了（' + r.status + '）'); }catch(e){ return '出错了（' + r.status + '）'; } }
+
+/* ---------- markdown ---------- */
+function inline(s){
+  s = esc(s);
+  s = s.replace(/\[(\d{1,2}:\d{2}(?::\d{2})?)\]/g, (m, t) => `<button class="ts" data-t="${secs(t)}">${t}</button>`);
+  return s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+function render(text){
+  const L = text.split('\n'); let h = '', list = null, i = 0;
+  const close = () => { if (list){ h += `</${list}>`; list = null; } };
+  while (i < L.length){
+    const l = L[i].trimEnd(); let m;
+    if (/^\s*\|.*\|\s*$/.test(l) && /^\s*\|?[\s:|-]+\|?\s*$/.test(L[i+1]||'') && (L[i+1]||'').includes('-')){
+      close(); const cells = r => r.trim().replace(/^\||\|$/g,'').split('|').map(c => inline(c.trim()));
+      h += '<table><thead><tr>' + cells(l).map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>';
+      i += 2; while (i < L.length && /^\s*\|.*\|\s*$/.test(L[i])){ h += '<tr>' + cells(L[i]).map(c => `<td>${c}</td>`).join('') + '</tr>'; i++; }
+      h += '</tbody></table>'; continue;
+    }
+    if (l.trim() === '$$'){ close(); let j = i+1, buf = []; while (j < L.length && L[j].trim() !== '$$') buf.push(L[j++]); h += `<p>$$${esc(buf.join('\n'))}$$</p>`; i = j+1; continue; }
+    if (/^\s*\[\[shot\s/.test(l)){ i++; continue; }
+    if (!l.trim()){ close(); }
+    else if (m = l.match(/^(#{1,4})\s+(.*)/)){ close(); const n = Math.min(4, Math.max(2, m[1].length)); h += `<h${n}>${inline(m[2])}</h${n}>`; }
+    else if (m = l.match(/^\s*[-*•]\s+(.*)/)){ if (list !== 'ul'){ close(); h += '<ul>'; list = 'ul'; } h += `<li>${inline(m[1])}</li>`; }
+    else if (m = l.match(/^\s*\d+[.)]\s+(.*)/)){ if (list !== 'ol'){ close(); h += '<ol>'; list = 'ol'; } h += `<li>${inline(m[1])}</li>`; }
+    else if (m = l.match(/^>\s?(.*)/)){ close(); h += `<blockquote>${inline(m[1])}</blockquote>`; }
+    else { close(); h += `<p>${inline(l)}</p>`; }
+    i++;
+  }
+  close(); return h;
+}
+let mathTimer = 0;
+function show(text, live){
+  const el = $('notes'); el.innerHTML = render(text); el.classList.toggle('live', !!live);
+  clearTimeout(mathTimer);
+  mathTimer = setTimeout(() => { if (window.renderMathInElement) renderMathInElement(el, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }, live ? 400 : 0);
+}
+
+/* ---------- player ---------- */
+function setPlayer(kind, src, label){
+  const p = $('player'); p.innerHTML = ''; p.classList.add('none'); player = null;
+  if (kind === 'youtube'){
+    const id = ytId(src);
+    p.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(id)}?enablejsapi=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="视频"></iframe>`;
+    player = {kind, id, el: p.firstChild}; p.classList.remove('none');
+  } else if (src){
+    const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = src;
+    p.appendChild(v); player = {kind, el: v}; p.classList.remove('none');
+  }
+  $('src').innerHTML = label || '';
+}
+$('notes').addEventListener('click', e => {
+  const b = e.target.closest('.ts'); if (!b) return;
+  const t = +b.dataset.t;
+  if (!player){ return; }
+  if (player.kind === 'youtube'){
+    const w = player.el.contentWindow;
+    w.postMessage(JSON.stringify({event:'command', func:'seekTo', args:[t, true]}), '*');
+    w.postMessage(JSON.stringify({event:'command', func:'playVideo', args:[]}), '*');
+  } else { player.el.currentTime = t; player.el.play().catch(()=>{}); }
+  if (innerWidth <= 860) $('player').scrollIntoView({behavior:'smooth', block:'center'});
+});
+
+/* ---------- main flow ---------- */
+async function run(){
+  showErr('');
+  const url = $('url').value.trim();
+  if (!file && !url){ $('url').focus(); return showErr('先粘贴一个视频链接，或者上传视频文件'); }
+  if (file && file.size > MAX_UPLOAD) return showErr('文件超过 100 MB。可以先压缩视频，或者把它传到 YouTube（设为公开）后贴链接。');
+  $('go').disabled = true;
+  try{
+    // 1) prepare
+    let prep;
+    if (file){
+      status('正在上传视频…');
+      const r = await fetch('/api/prepare', {method:'POST', body:file,
+        headers: headers({'content-type': file.type || 'application/octet-stream', 'x-file-name': encodeURIComponent(file.name)})});
+      if (!r.ok) throw new Error(await readErr(r));
+      prep = await r.json();
+      setPlayer('file', URL.createObjectURL(file), '本地文件：' + esc(file.name));
+    } else {
+      status(ytId(url) ? '准备中…' : '正在读取链接并转交视频（较大的视频需要一两分钟）…');
+      const r = await fetch('/api/prepare', {method:'POST', headers: headers({'content-type':'application/json'}), body: JSON.stringify({url})});
+      if (!r.ok) throw new Error(await readErr(r));
+      prep = await r.json();
+      const link = `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a>`;
+      if (prep.kind === 'youtube') setPlayer('youtube', prep.fileUri, link);
+      else setPlayer('link', prep.videoUrl || url, link);
+    }
+
+    // 2) notes (streamed)
+    status('Gemini 正在看视频，通常需要 20 秒到两分钟…');
+    $('result').classList.add('on'); md = ''; show('', true);
+    const r = await fetch('/api/notes', {method:'POST', headers: headers({'content-type':'application/json'}),
+      body: JSON.stringify({fileUri: prep.fileUri, mimeType: prep.mimeType, opts: {...opts, focus: $('focus').value.trim()}})});
+    if (!r.ok) throw new Error(await readErr(r));
+    const reader = r.body.getReader(), dec = new TextDecoder(); let buf = '', got = false;
+    for(;;){
+      const {value, done} = await reader.read(); if (done) break;
+      buf += dec.decode(value, {stream:true});
+      let k;
+      while ((k = buf.indexOf('\n\n')) >= 0){
+        const evt = buf.slice(0, k); buf = buf.slice(k + 2);
+        for (const line of evt.split('\n')){
+          if (!line.startsWith('data:')) continue;
+          try{
+            const j = JSON.parse(line.slice(5));
+            if (j.error) throw new Error(j.error.message);
+            for (const p of (j.candidates?.[0]?.content?.parts || [])) if (p.text && !p.thought){ md += p.text; got = true; }
+          }catch(e){ if (e.message && !/JSON/.test(e.message)) throw e; }
+        }
+      }
+      if (got){ status(''); show(md, true); }
+    }
+    if (!md.trim()) throw new Error('Gemini 没有返回内容，可能是视频受限或内容被拦截，换个视频试试');
+    show(md, false); status('');
+    title = (md.match(/^##\s+(.*)/m) || [, file ? file.name : url])[1].replace(/\*\*/g,'').slice(0, 80);
+    saveHist({title, md, kind: prep.kind, url: file ? '' : url, name: file ? file.name : '', at: Date.now()});
+  }catch(e){
+    status(''); showErr(e.message || String(e));
+    if (md) show(md, false); else $('result').classList.remove('on');
+  }finally{ $('go').disabled = false; }
+}
+$('go').addEventListener('click', run);
+
+/* ---------- copy / download ---------- */
+$('copy').addEventListener('click', async () => {
+  try{ await navigator.clipboard.writeText(md); $('copy').textContent = '已复制'; }catch(e){ $('copy').textContent = '复制失败'; }
+  setTimeout(() => $('copy').textContent = '复制 Markdown', 1500);
+});
+$('dl').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([md], {type:'text/markdown'}));
+  a.download = (title || '视频笔记').replace(/[\\/:*?"<>|]/g, ' ').trim() + '.md';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+/* ---------- history (this browser only) ---------- */
+function saveHist(item){ const h = store.get('vn-hist', []); h.unshift(item); store.set('vn-hist', h.slice(0, 30)); drawHist(); }
+function drawHist(){
+  const h = store.get('vn-hist', []);
+  $('hist').innerHTML = h.length ? '<h3>最近的笔记</h3><ul>' + h.map((x, i) =>
+    `<li><button class="open" data-i="${i}"><b>${esc(x.title)}</b><small>${new Date(x.at).toLocaleDateString()} · ${esc(x.url || x.name || '')}</small></button><button class="del" data-d="${i}" aria-label="删除">×</button></li>`
+  ).join('') + '</ul>' : '';
+}
+$('hist').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const h = store.get('vn-hist', []);
+  if (b.dataset.d !== undefined){ h.splice(+b.dataset.d, 1); store.set('vn-hist', h); return drawHist(); }
+  const x = h[+b.dataset.i]; if (!x) return;
+  md = x.md; title = x.title; showErr('');
+  if (x.kind === 'youtube') setPlayer('youtube', x.url, `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url)}</a>`);
+  else if (x.url) setPlayer('link', '', `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url)}</a>`);
+  else setPlayer('file', '', '本地文件：' + esc(x.name));
+  $('result').classList.add('on'); show(md, false);
+  $('result').scrollIntoView({behavior:'smooth'});
+});
+drawHist();
+}
+</script>
+</body>
+</html>
