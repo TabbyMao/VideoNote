@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const DEFAULTS = { backend: '', code: '', gkey: '', opts: { lang: 'zh', level: 'std', detail: 'high' } };
+const DEFAULTS = { backend: 'https://videonote-vcx.pages.dev', code: '', gkey: '', opts: { lang: 'zh', level: 'std', detail: 'high' } };
 let s, tab;
 
 function msg(t, err) { $('msg').textContent = t || ''; $('msg').classList.toggle('err', !!err); }
@@ -51,7 +51,7 @@ function describe(job) {
   [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const job = tab ? await chrome.runtime.sendMessage({ type: 'status', tabId: tab.id }) : null;
   describe(job);
-  if (!s.backend) { showSettings(true); }
+  if (!s.backend || (!s.gkey && !s.code)) { showSettings(true); }
 })();
 
 $('go').addEventListener('click', async () => {

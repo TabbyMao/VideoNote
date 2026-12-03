@@ -102,6 +102,26 @@ h1 em{font-style:normal;color:var(--acc)}
 .hist li small{color:var(--mute);font-size:12.5px}
 .hist li .del{border:0;background:none;color:var(--mute);width:48px;min-height:52px;font-size:18px}
 
+.hint a{color:var(--acc-d);font-weight:600;text-decoration:none}
+.hint a:hover{text-decoration:underline}
+.ext{max-width:980px;margin:10px auto 70px;padding:0 20px;scroll-margin-top:20px}
+.extc{background:var(--card);border-radius:24px;padding:clamp(22px,4vw,40px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,44px);box-shadow:0 1px 2px rgba(20,22,30,.04)}
+.ext .tag{display:inline-block;font-size:12.5px;font-weight:700;color:var(--acc-d);background:var(--acc-l);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.ext h2{font-size:clamp(24px,3vw,30px);line-height:1.15;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.ext p{color:var(--soft);margin:0 0 10px}
+.ext ul.why{margin:0 0 18px;padding-left:1.2em;color:var(--soft)}
+.ext ul.why li{margin:4px 0}
+.dlb{display:inline-flex;align-items:center;gap:8px;background:var(--acc);color:#fff;font-weight:700;border-radius:14px;padding:0 20px;min-height:48px;text-decoration:none}
+.dlb:hover{background:var(--acc-d)}
+.ext small.note{display:block;color:var(--mute);font-size:13px;margin-top:10px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 16px 46px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:10px;background:var(--chip);color:var(--ink);font-weight:800;display:grid;place-items:center;font-size:14px}
+.steps b{display:block;line-height:1.35;margin-bottom:2px}
+.steps span{color:var(--soft);font-size:14.5px}
+.steps a{color:var(--acc-d)}
+.steps code{background:var(--chip);border-radius:6px;padding:1px 6px;font-size:13.5px;white-space:nowrap}
+@media(max-width:760px){.extc{grid-template-columns:minmax(0,1fr)}}
 dialog{border:0;border-radius:20px;padding:26px;width:min(420px,92vw);box-shadow:0 30px 80px -20px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(20,22,30,.35)}
 dialog h3{margin:0 0 6px}
@@ -151,7 +171,7 @@ dialog .row .ok{background:var(--acc);color:#fff;font-weight:700}
       <input class="focus" id="focus" placeholder="Focus on… (optional), e.g. just the proof ideas">
     </div>
   </div>
-  <p class="hint">Works with public YouTube videos, direct video-file links, web pages with a video, and uploads up to 100 MB.</p>
+  <p class="hint">Works with public YouTube videos, direct video-file links, web pages with a video, and uploads up to 100 MB.<br>Want screenshots in your notes? <a href="#extension">Get the optional Chrome extension ↓</a></p>
   <div class="status" id="status"><span class="spin"></span><span id="stext"></span></div>
 </section>
 <div class="err" id="err"></div>
@@ -168,6 +188,34 @@ dialog .row .ok{background:var(--acc);color:#fff;font-weight:700}
 </section>
 
 <section class="hist" id="hist"></section>
+
+<section class="ext" id="extension">
+  <div class="extc">
+    <div>
+      <span class="tag">Optional · Chrome on a computer</span>
+      <h2>Notes with screenshots</h2>
+      <p>This website works on its own. The extension adds:</p>
+      <ul class="why">
+        <li>Screenshots of the key moments, taken right from the video you're watching — nothing is downloaded</li>
+        <li>A notes library with folders and search</li>
+        <li>Export to Markdown (with images) or HTML</li>
+      </ul>
+      <a class="dlb" href="/videonote-extension.zip" download>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>Download extension (.zip)</a>
+      <small class="note">Not from the Chrome Web Store, so it's installed in Developer mode. The extension's own menus are in Chinese for now.</small>
+    </div>
+    <ol class="steps">
+      <li><b>Unzip it</b><span>Right-click the downloaded file → <i>Extract All</i>. Keep the <code>VideoNote-extension</code> folder somewhere permanent — Chrome loads it from there.</span></li>
+      <li><b>Open Chrome's extensions page</b><span>Type <code>chrome://extensions</code> in the address bar and turn on <i>Developer mode</i> (top right).</span></li>
+      <li><b>Load it</b><span>Click <i>Load unpacked</i> and choose the <code>VideoNote-extension</code> folder (the one with <code>manifest.json</code> inside).</span></li>
+      <li><b>Pin it</b><span>Click the puzzle icon 🧩 next to the address bar and pin <i>VideoNote</i>.</span></li>
+      <li><b>Add your Gemini key</b><span>Click the VideoNote icon and paste your own key (free at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>). The site address is already filled in.</span></li>
+      <li><b>Use it</b><span>On a YouTube video, click the icon → <i>生成图文笔记</i> (Create notes). Stay on the tab while it takes screenshots.</span></li>
+    </ol>
+  </div>
+</section>
+
+
 
 <dialog id="dlg">
   <h3>Settings</h3>

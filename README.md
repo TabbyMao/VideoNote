@@ -73,6 +73,15 @@ lib/gemini.js              共用函数
 所以你可以放心设置 `ACCESS_CODE`：自己用访问码（或自己的 key），把网址分享给朋友时，让他们去 https://aistudio.google.com/apikey 免费申请一个 key 填进去就行。
 访客的 key 只保存在他自己的浏览器里，每次请求时经过这个网站的后端转发给 Google，网站不会存储它。
 
+## 网页上的扩展下载
+
+网页底部有“Notes with screenshots”一节，提供 `public/videonote-extension.zip` 下载和安装步骤；扩展里已预填网站地址 `https://videonote-vcx.pages.dev`。
+修改 `extension/` 之后，运行下面的命令重新打包，再提交：
+
+```bash
+node scripts/pack-extension.mjs
+```
+
 ## 本地调试（可选）
 
 ```bash

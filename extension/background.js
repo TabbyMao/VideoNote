@@ -3,7 +3,7 @@
 import { db, uid } from './lib/db.js';
 import { parseShots } from './lib/md.js';
 
-const DEFAULTS = { backend: '', code: '', gkey: '', opts: { lang: 'zh', level: 'std', detail: 'high' } };
+const DEFAULTS = { backend: 'https://videonote-vcx.pages.dev', code: '', gkey: '', opts: { lang: 'zh', level: 'std', detail: 'high' } };
 const settings = () => chrome.storage.local.get(DEFAULTS);
 const jobs = new Map(); // tabId -> {state, text}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
