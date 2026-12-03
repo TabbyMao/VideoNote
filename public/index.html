@@ -109,6 +109,9 @@ dialog h3{margin:0 0 6px}
 dialog p{color:var(--soft);font-size:14px;margin:0 0 14px}
 dialog input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;outline:none}
 dialog input:focus{border-color:var(--acc)}
+dialog .dl{display:block;font-size:13.5px;font-weight:700;margin:14px 0 6px}
+dialog .small{font-size:12.5px;margin:6px 0 0}
+dialog .small a{color:var(--acc-d)}
 dialog .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 dialog .row button{border:0;border-radius:12px;padding:0 16px;min-height:44px;background:var(--chip)}
 dialog .row .ok{background:var(--acc);color:#fff;font-weight:700}
@@ -169,8 +172,12 @@ dialog .row .ok{background:var(--acc);color:#fff;font-weight:700}
 
 <dialog id="dlg">
   <h3>设置</h3>
-  <p>如果你在 Cloudflare 里设置了 ACCESS_CODE，在这里填同样的访问码（只保存在这个浏览器）。</p>
-  <input id="code" type="password" placeholder="访问码" autocomplete="off">
+  <p>二选一即可。填了自己的 Gemini key，就不需要访问码，用的是你自己的免费额度。两项都只保存在这个浏览器里。</p>
+  <label class="dl" for="gkey">你自己的 Gemini API key</label>
+  <input id="gkey" type="password" placeholder="AIza..." autocomplete="off">
+  <p class="small">没有 key？用个人 Gmail 登录 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>，点 Create API key，免费。</p>
+  <label class="dl" for="code">或者：访问码</label>
+  <input id="code" type="password" placeholder="网站主人给你的访问码" autocomplete="off">
   <div class="row"><button id="cancel">取消</button><button class="ok" id="save">保存</button></div>
 </dialog>
 
@@ -211,9 +218,9 @@ document.addEventListener('drop', e => { e.preventDefault(); const f = [...(e.da
 $('url').addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
 
 /* ---------- settings ---------- */
-$('setBtn').addEventListener('click', () => { $('code').value = store.get('vn-code', ''); $('dlg').showModal(); });
+$('setBtn').addEventListener('click', () => { $('code').value = store.get('vn-code', ''); $('gkey').value = store.get('vn-key', ''); $('dlg').showModal(); });
 $('cancel').addEventListener('click', () => $('dlg').close());
-$('save').addEventListener('click', () => { store.set('vn-code', $('code').value.trim()); $('dlg').close(); });
+$('save').addEventListener('click', () => { store.set('vn-code', $('code').value.trim()); store.set('vn-key', $('gkey').value.trim()); $('dlg').close(); showErr(''); });
 
 /* ---------- helpers ---------- */
 const ytId = u => { try{ const x = new URL(u); const h = x.hostname.replace(/^www\.|^m\./,'');
@@ -223,7 +230,7 @@ const ytId = u => { try{ const x = new URL(u); const h = x.hostname.replace(/^ww
 const secs = t => t.split(':').map(Number).reduce((a,b) => a*60 + b, 0);
 const status = t => { $('status').classList.toggle('on', !!t); $('stext').textContent = t || ''; };
 const showErr = t => { $('err').textContent = t || ''; $('err').classList.toggle('on', !!t); };
-const headers = extra => Object.assign({'x-access-code': store.get('vn-code','')}, extra);
+const headers = extra => Object.assign({'x-access-code': store.get('vn-code',''), 'x-gemini-key': store.get('vn-key','')}, extra);
 async function readErr(r){ try{ const j = await r.json(); return j.error || ('出错了（' + r.status + '）'); }catch(e){ return '出错了（' + r.status + '）'; } }
 
 /* ---------- markdown ---------- */
@@ -344,6 +351,7 @@ async function run(){
     saveHist({title, md, kind: prep.kind, url: file ? '' : url, name: file ? file.name : '', at: Date.now()});
   }catch(e){
     status(''); showErr(e.message || String(e));
+    if (/设置/.test(e.message || '')) setTimeout(() => $('setBtn').click(), 600);
     if (md) show(md, false); else $('result').classList.remove('on');
   }finally{ $('go').disabled = false; }
 }

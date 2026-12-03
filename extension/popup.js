@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const DEFAULTS = { backend: '', code: '', opts: { lang: 'zh', level: 'std', detail: 'high' } };
+const DEFAULTS = { backend: '', code: '', gkey: '', opts: { lang: 'zh', level: 'std', detail: 'high' } };
 let s, tab;
 
 function msg(t, err) { $('msg').textContent = t || ''; $('msg').classList.toggle('err', !!err); }
@@ -17,14 +17,14 @@ document.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click',
 
 function showSettings(on) {
   $('set').classList.toggle('on', on); $('main').style.display = on ? 'none' : '';
-  $('backend').value = s.backend; $('code').value = s.code;
+  $('backend').value = s.backend; $('code').value = s.code; $('gkey').value = s.gkey;
 }
 $('gear').addEventListener('click', () => showSettings(!$('set').classList.contains('on')));
 $('saveSet').addEventListener('click', async () => {
   let b = $('backend').value.trim().replace(/\/+$/, '');
   if (b && !/^https:\/\//.test(b)) b = 'https://' + b.replace(/^http:\/\//, '');
-  s.backend = b; s.code = $('code').value.trim();
-  await chrome.storage.local.set({ backend: s.backend, code: s.code });
+  s.backend = b; s.code = $('code').value.trim(); s.gkey = $('gkey').value.trim();
+  await chrome.storage.local.set({ backend: s.backend, code: s.code, gkey: s.gkey });
   showSettings(false);
 });
 $('lib').addEventListener('click', (e) => { e.preventDefault(); chrome.tabs.create({ url: chrome.runtime.getURL('library.html') }); });

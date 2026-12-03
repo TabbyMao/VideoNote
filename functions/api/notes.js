@@ -1,7 +1,7 @@
 // POST /api/notes  {fileUri, mimeType?, opts:{lang, level, detail, focus}}
 // Streams Gemini's answer back as server-sent events (Gemini's own SSE format).
 
-import { API, DEFAULT_MODEL, checkAccess, fail } from '../../lib/gemini.js';
+import { API, DEFAULT_MODEL, access, fail } from '../../lib/gemini.js';
 
 const LANG = {
   zh: '用简体中文写笔记；专业术语第一次出现时在括号里附英文原词',
@@ -43,8 +43,9 @@ ${o.shots ? `- 配图：在需要看画面才能理解的要点下面，单独�
 }
 
 export async function onRequestPost({ request, env }) {
-  const denied = checkAccess(request, env);
-  if (denied) return denied;
+  const a = access(request, env);
+  if (a.denied) return a.denied;
+  env = a.env;
 
   const { fileUri, mimeType, opts = {} } = await request.json().catch(() => ({}));
   if (!fileUri) return fail('缺少视频');
@@ -70,7 +71,7 @@ export async function onRequestPost({ request, env }) {
     let msg = text;
     try { msg = JSON.parse(text).error.message; } catch {}
     if (r.status === 429) return fail('Gemini 免费额度用完了（每分钟/每天有上限），稍后再试', 429, 'quota');
-    if (r.status === 403 || /API key/i.test(msg)) return fail('Gemini API key 无效，请检查 Cloudflare 里的 GEMINI_API_KEY', 403, 'key');
+    if (r.status === 403 || /API key/i.test(msg)) return fail(env.OWN_KEY ? '你填的 Gemini API key 无效，请在“设置”里检查' : '网站的 Gemini API key 无效，请检查 Cloudflare 里的 GEMINI_API_KEY', 403, 'key');
     if (/token/i.test(msg) && /exceed|limit|long/i.test(msg)) {
       return fail('视频太长，超出模型能看的长度。试试把“画面细节”调成“低（长视频）”', 400, 'too_long');
     }

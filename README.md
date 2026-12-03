@@ -41,7 +41,7 @@ lib/gemini.js              共用函数
 3. 构建设置：Framework preset 选 **None**，Build command **留空**，Build output directory 填 `public`。
 4. 部署完成后进入项目 → **Settings** → **Variables and Secrets**，添加：
    - `GEMINI_API_KEY`（类型选 **Secret**）：第 1 步的 key
-   - `ACCESS_CODE`（Secret，可选但推荐）：自己定一个访问码，防止别人拿你的网址用掉你的额度
+   - `ACCESS_CODE`（Secret，可选）：自己定一个访问码。设了以后，没有访问码、也没填自己 key 的人用不了你的额度
    - `GEMINI_MODEL`（可选）：默认 `gemini-3.8-flash`；如果 Google 换了型号名，在这里改
 5. 回到 **Deployments**，点最新一次部署右边的 **⋯ → Retry deployment**，让变量生效。
 6. 打开 `https://<项目名>.pages.dev`，点右上角“设置”，填上访问码。
@@ -63,6 +63,15 @@ lib/gemini.js              共用函数
 **支持哪些视频**：YouTube 公开视频最好用；直接播放视频文件的网页也可以；B 站等加密或分段加载的网站暂不支持；Netflix 等有版权保护的视频无法截图。
 
 **注意**：笔记和截图保存在这台电脑的 Chrome 里。卸载扩展会一起删除，重要的笔记记得导出。如果后端用的是自定义域名（不是 pages.dev），需要在 `extension/manifest.json` 的 `host_permissions` 里加上这个域名。
+
+## 给别人用：每人用自己的 Gemini key
+
+网站和扩展的“设置”里都可以填 **自己的 Gemini API key**：
+- 填了自己的 key → 不需要访问码，用的是他自己的免费额度，不会消耗你的
+- 没填 key → 用网站主人在 Cloudflare 里设置的 `GEMINI_API_KEY`；如果设置了 `ACCESS_CODE`，就需要输入访问码
+
+所以你可以放心设置 `ACCESS_CODE`：自己用访问码（或自己的 key），把网址分享给朋友时，让他们去 https://aistudio.google.com/apikey 免费申请一个 key 填进去就行。
+访客的 key 只保存在他自己的浏览器里，每次请求时经过这个网站的后端转发给 Google，网站不会存储它。
 
 ## 本地调试（可选）
 

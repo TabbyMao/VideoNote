@@ -3,7 +3,7 @@
 import { db, uid } from './lib/db.js';
 import { parseShots } from './lib/md.js';
 
-const DEFAULTS = { backend: '', code: '', opts: { lang: 'zh', level: 'std', detail: 'high' } };
+const DEFAULTS = { backend: '', code: '', gkey: '', opts: { lang: 'zh', level: 'std', detail: 'high' } };
 const settings = () => chrome.storage.local.get(DEFAULTS);
 const jobs = new Map(); // tabId -> {state, text}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -26,7 +26,7 @@ async function api(path, body) {
   const base = s.backend.replace(/\/+$/, '');
   const r = await fetch(base + path, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-access-code': s.code || '' },
+    headers: { 'content-type': 'application/json', 'x-access-code': s.code || '', 'x-gemini-key': s.gkey || '' },
     body: JSON.stringify(body),
   });
   if (!r.ok) {

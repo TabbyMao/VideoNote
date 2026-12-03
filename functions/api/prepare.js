@@ -4,14 +4,15 @@
 //  - raw video bytes (Content-Type video/*, header x-file-name) → uploaded to Gemini
 // Returns {fileUri, mimeType?, title?, kind}
 
-import { checkAccess, fail, json, youtubeUrl, uploadToGemini, waitActive, findVideoInHtml, guessMime, VIDEO_EXT } from '../../lib/gemini.js';
+import { access, fail, json, youtubeUrl, uploadToGemini, waitActive, findVideoInHtml, guessMime, VIDEO_EXT } from '../../lib/gemini.js';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 const MAX_BYTES = 2 * 1024 ** 3; // Gemini File API free-tier limit (2 GB)
 
 export async function onRequestPost({ request, env }) {
-  const denied = checkAccess(request, env);
-  if (denied) return denied;
+  const a = access(request, env);
+  if (a.denied) return a.denied;
+  env = a.env;
 
   const ctype = request.headers.get('content-type') || '';
   try {
