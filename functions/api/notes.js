@@ -48,7 +48,7 @@ export async function onRequestPost({ request, env }) {
   env = a.env;
 
   const { fileUri, mimeType, opts = {} } = await request.json().catch(() => ({}));
-  if (!fileUri) return fail('缺少视频');
+  if (!fileUri) return fail('No video given.');
 
   const video = { file_data: { file_uri: fileUri, ...(mimeType ? { mime_type: mimeType } : {}) } };
   const body = {
@@ -70,15 +70,15 @@ export async function onRequestPost({ request, env }) {
     const text = await r.text();
     let msg = text;
     try { msg = JSON.parse(text).error.message; } catch {}
-    if (r.status === 429) return fail('Gemini 免费额度用完了（每分钟/每天有上限），稍后再试', 429, 'quota');
-    if (r.status === 403 || /API key/i.test(msg)) return fail(env.OWN_KEY ? '你填的 Gemini API key 无效，请在“设置”里检查' : '网站的 Gemini API key 无效，请检查 Cloudflare 里的 GEMINI_API_KEY', 403, 'key');
+    if (r.status === 429) return fail('Gemini\'s free quota is used up for now (there are per-minute and per-day limits). Try again later.', 429, 'quota');
+    if (r.status === 403 || /API key/i.test(msg)) return fail(env.OWN_KEY ? 'Your Gemini API key is invalid — check it in Settings.' : 'The site\'s Gemini API key is invalid — check GEMINI_API_KEY in Cloudflare.', 403, 'key');
     if (/token/i.test(msg) && /exceed|limit|long/i.test(msg)) {
-      return fail('视频太长，超出模型能看的长度。试试把“画面细节”调成“低（长视频）”', 400, 'too_long');
+      return fail('The video is too long for the model. Set Visual detail to "Low · long videos" and try again.', 400, 'too_long');
     }
     if (/private|unlisted|not available|unavailable|cannot be accessed/i.test(msg)) {
-      return fail('这个 YouTube 视频不是公开视频（私享/不公开/有地区或年龄限制），Gemini 看不到', 400, 'private');
+      return fail('Gemini can\'t see this YouTube video — it isn\'t public (private, unlisted, or region/age restricted).', 400, 'private');
     }
-    return fail(`Gemini 出错（${r.status}）：${msg}`, 502, 'upstream');
+    return fail(`Gemini error (${r.status}): ${msg}`, 502, 'upstream');
   }
 
   return new Response(r.body, {

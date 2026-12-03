@@ -19,7 +19,7 @@ export async function onRequestPost({ request, env }) {
     // ---- 1. Uploaded file -------------------------------------------------
     if (ctype.startsWith('video/') || ctype === 'application/octet-stream') {
       const size = Number(request.headers.get('content-length') || 0);
-      if (!size) return fail('没读到文件大小，请重新选择文件');
+      if (!size) return fail('Couldn\'t read the file size. Please choose the file again.');
       const name = decodeURIComponent(request.headers.get('x-file-name') || 'video');
       const mime = ctype.startsWith('video/') ? ctype : guessMime(name);
       const file = await waitActive(env, await uploadToGemini(env, request.body, size, mime, name));
@@ -28,7 +28,7 @@ export async function onRequestPost({ request, env }) {
 
     // ---- 2. A link ----------------------------------------------------------
     const { url } = await request.json().catch(() => ({}));
-    if (!url || !/^https?:\/\//i.test(url.trim())) return fail('请贴一个以 http 开头的视频链接');
+    if (!url || !/^https?:\/\//i.test(url.trim())) return fail('Paste a video link that starts with http.');
 
     const yt = youtubeUrl(url);
     if (yt) return json({ kind: 'youtube', fileUri: yt });
@@ -39,24 +39,24 @@ export async function onRequestPost({ request, env }) {
 
     // A web page: look for a direct video address inside it.
     if (!type.startsWith('video/') && !VIDEO_EXT.test(new URL(res.url).pathname)) {
-      if (!type.includes('html')) return fail('这个链接既不是视频文件也不是网页，无法读取', 422, 'unsupported');
+      if (!type.includes('html')) return fail('This link is neither a video file nor a web page.', 422, 'unsupported');
       const html = (await res.text()).slice(0, 2_000_000);
       const found = findVideoInHtml(html, res.url);
       if (!found) {
-        return fail('这个网站没有公开可下载的视频地址（比如 B 站、抖音、Netflix 这类会加密或分段加载视频）。可以先把视频下载到电脑或手机，再用“上传文件”。', 422, 'unsupported');
+        return fail('This site doesn\'t expose a downloadable video (sites like Bilibili, TikTok or Netflix encrypt or stream in pieces). Download the video first, then use File to upload it.', 422, 'unsupported');
       }
       videoUrl = found;
       res = await fetch(videoUrl, { headers: { 'user-agent': UA, referer: url }, redirect: 'follow' });
       type = (res.headers.get('content-type') || '').toLowerCase();
     }
 
-    if (!res.ok) return fail(`视频地址打不开（${res.status}），可能需要登录或已失效`, 422, 'unsupported');
+    if (!res.ok) return fail(`Couldn't open the video (${res.status}). It may need a login or the link has expired.`, 422, 'unsupported');
     if (type.includes('mpegurl') || /\.m3u8/i.test(res.url)) {
-      return fail('这是直播流 / 分段视频（m3u8），没法直接读取，请下载后上传文件', 422, 'unsupported');
+      return fail('This is a live or segmented stream (m3u8) and can\'t be read directly. Download it and upload the file.', 422, 'unsupported');
     }
     const size = Number(res.headers.get('content-length') || 0);
-    if (!size) return fail('视频服务器没有提供文件大小，无法转交给 Gemini，请下载后上传文件', 422, 'unsupported');
-    if (size > MAX_BYTES) return fail('视频超过 2 GB，Gemini 免费版处理不了', 413, 'too_big');
+    if (!size) return fail('The video server didn\'t report a file size, so it can\'t be passed to Gemini. Download it and upload the file.', 422, 'unsupported');
+    if (size > MAX_BYTES) return fail('The video is over 2 GB — too large for Gemini\'s free tier.', 413, 'too_big');
 
     const mime = guessMime(res.url, type);
     const name = decodeURIComponent(new URL(res.url).pathname.split('/').pop() || 'video');
