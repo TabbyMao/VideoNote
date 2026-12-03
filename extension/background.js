@@ -40,24 +40,28 @@ async function api(path, body) {
 async function streamNotes(prep, opts, onProgress) {
   const r = await api('/api/notes', { fileUri: prep.fileUri, mimeType: prep.mimeType, opts });
   const reader = r.body.getReader(), dec = new TextDecoder();
-  let buf = '', md = '';
+  let buf = '', md = '', why = '';
+  // Google's stream uses \r\n line endings; normalise them before splitting into events.
+  const handle = (evt) => {
+    for (const line of evt.split('\n')) {
+      if (!line.startsWith('data:')) continue;
+      let j; try { j = JSON.parse(line.slice(5)); } catch { continue; }
+      if (j.error) throw new Error(j.error.message || 'Gemini 出错');
+      if (j.promptFeedback?.blockReason) why = `被拦截（${j.promptFeedback.blockReason}）`;
+      const c = j.candidates?.[0];
+      if (c?.finishReason && !['STOP', 'MAX_TOKENS'].includes(c.finishReason)) why = `中途停止（${c.finishReason}）`;
+      for (const p of c?.content?.parts || []) if (p.text && !p.thought) md += p.text;
+    }
+  };
   for (;;) {
     const { value, done } = await reader.read();
-    if (done) break;
-    buf += dec.decode(value, { stream: true });
+    if (value) buf += dec.decode(value, { stream: true }).replace(/\r/g, '');
     let k;
-    while ((k = buf.indexOf('\n\n')) >= 0) {
-      const evt = buf.slice(0, k); buf = buf.slice(k + 2);
-      for (const line of evt.split('\n')) {
-        if (!line.startsWith('data:')) continue;
-        let j; try { j = JSON.parse(line.slice(5)); } catch { continue; }
-        if (j.error) throw new Error(j.error.message || 'Gemini 出错');
-        for (const p of j.candidates?.[0]?.content?.parts || []) if (p.text && !p.thought) md += p.text;
-      }
-    }
+    while ((k = buf.indexOf('\n\n')) >= 0) { handle(buf.slice(0, k)); buf = buf.slice(k + 2); }
+    if (done) { if (buf.trim()) handle(buf); break; }
     onProgress(md.length);
   }
-  if (!md.trim()) throw new Error('Gemini 没有返回内容，可能视频受限，换个视频试试');
+  if (!md.trim()) throw new Error(why ? `Gemini ${why}，没有生成笔记，换个视频试试` : 'Gemini 没有返回内容，请重试或换个视频');
   return md;
 }
 
