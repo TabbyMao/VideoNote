@@ -58,18 +58,32 @@ export async function onRequestPost({ request, env }) {
       ...(opts.detail === 'low' ? { mediaResolution: 'MEDIA_RESOLUTION_LOW' } : {}),
     },
   };
-  const model = env.GEMINI_MODEL || DEFAULT_MODEL;
-
-  const r = await fetch(`${API}/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
-    method: 'POST',
-    headers: { 'x-goog-api-key': env.GEMINI_API_KEY, 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  });
+  // Try the main model; if Google says it's overloaded (503) or out of quota (429),
+  // wait and retry once, then fall back to the next model in the list.
+  const models = [env.GEMINI_MODEL || DEFAULT_MODEL,
+    ...String(env.GEMINI_FALLBACK_MODELS ?? 'gemini-3.6-flash,gemini-3.5-flash-lite').split(',').map((m) => m.trim()).filter(Boolean)];
+  const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+  let r, model;
+  outer: for (const m of models) {
+    model = m;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      r = await fetch(`${API}/v1beta/models/${m}:streamGenerateContent?alt=sse`, {
+        method: 'POST',
+        headers: { 'x-goog-api-key': env.GEMINI_API_KEY, 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (r.ok) break outer;
+      if (r.status === 503 && attempt === 0) { await sleep(3000); continue; }
+      if (r.status === 503 || r.status === 429 || r.status === 404) continue outer; // try next model
+      break outer; // other errors: report them
+    }
+  }
 
   if (!r.ok) {
     const text = await r.text();
     let msg = text;
     try { msg = JSON.parse(text).error.message; } catch {}
+    if (r.status === 503) return fail('Gemini is very busy right now (all models tried). Please try again in a few minutes.', 503, 'busy');
     if (r.status === 429) return fail('Gemini\'s free quota is used up for now (there are per-minute and per-day limits). Try again later.', 429, 'quota');
     if (r.status === 403 || /API key/i.test(msg)) {
       const who = env.OWN_KEY ? 'Your Gemini API key (in Settings)' : "The site's Gemini API key (GEMINI_API_KEY in Cloudflare)";
@@ -88,6 +102,6 @@ export async function onRequestPost({ request, env }) {
   }
 
   return new Response(r.body, {
-    headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store' },
+    headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', 'x-model': model },
   });
 }

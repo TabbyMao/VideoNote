@@ -43,6 +43,7 @@ lib/gemini.js              共用函数
    - `GEMINI_API_KEY`（类型选 **Secret**）：第 1 步的 key
    - `ACCESS_CODE`（Secret，可选）：自己定一个访问码。设了以后，没有访问码、也没填自己 key 的人用不了你的额度
    - `GEMINI_MODEL`（可选）：默认 `gemini-3.8-flash`；如果 Google 换了型号名，在这里改
+   - `GEMINI_FALLBACK_MODELS`（可选）：主模型繁忙（503）或额度用完时依次改用的备用模型，默认 `gemini-3.6-flash,gemini-3.5-flash-lite`
 5. 回到 **Deployments**，点最新一次部署右边的 **⋯ → Retry deployment**，让变量生效。
 6. 打开 `https://<项目名>.pages.dev`，点右上角“设置”，填上访问码。
 
