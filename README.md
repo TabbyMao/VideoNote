@@ -31,7 +31,7 @@ lib/gemini.js              共用函数
 
 1. 打开 https://aistudio.google.com ，用 Google 账号登录，同意条款。
 2. 左侧点 **Get API key**，然后点 **Create API key**（第一次会自动帮你建一个 Google Cloud 项目）。
-3. 复制生成的 key（`AIza...` 开头）。**不要发给别人，也不要写进代码或提交到 GitHub。**
+3. 复制生成的 key（新 key 以 `AQ.` 开头，旧格式以 `AIza` 开头，两种都能用）。**不要发给别人，也不要写进代码或提交到 GitHub。**
 4. 不绑信用卡就是免费额度：YouTube 视频每天最多 8 小时，另有每分钟 / 每天的请求次数上限。不够用再去绑卡升级。
 
 ## 2. 部署到 Cloudflare Pages
