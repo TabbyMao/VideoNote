@@ -71,7 +71,13 @@ export async function onRequestPost({ request, env }) {
     let msg = text;
     try { msg = JSON.parse(text).error.message; } catch {}
     if (r.status === 429) return fail('Gemini\'s free quota is used up for now (there are per-minute and per-day limits). Try again later.', 429, 'quota');
-    if (r.status === 403 || /API key/i.test(msg)) return fail(env.OWN_KEY ? 'Your Gemini API key is invalid — check it in Settings.' : 'The site\'s Gemini API key is invalid — check GEMINI_API_KEY in Cloudflare.', 403, 'key');
+    if (r.status === 403 || /API key/i.test(msg)) {
+      const who = env.OWN_KEY ? 'Your Gemini API key (in Settings)' : "The site's Gemini API key (GEMINI_API_KEY in Cloudflare)";
+      const hint = /SERVICE_DISABLED|has not been used|is disabled/i.test(text)
+        ? ' The Gemini API is turned off for that Google Cloud project — enable "Generative Language API" for it.'
+        : '';
+      return fail(`${who} was rejected by Google.${hint} Google says: ${msg}`, 403, 'key');
+    }
     if (/token/i.test(msg) && /exceed|limit|long/i.test(msg)) {
       return fail('The video is too long for the model. Set Visual detail to "Low · long videos" and try again.', 400, 'too_long');
     }
